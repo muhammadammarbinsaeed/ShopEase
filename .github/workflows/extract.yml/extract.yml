@@ -1,0 +1,31 @@
+name: Extract ShopEase archive
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project files
+        run: |
+          unzip -o shopease.zip
+          rm shopease.zip
+          for d in */; do
+            if [ -d "${d}client" ]; then
+              shopt -s dotglob
+              mv "${d}"* .
+              rmdir "${d}"
+            fi
+          done
+          rm -rf .github
+          ls -la
+      - name: Commit extracted files
+        run: |
+          git config user.name "muhammadammarbinsaeed"
+          git config user.email "muhammadammar1039@gmail.com"
+          git add -A
+          git status --short
+          git commit -m "Upload ShopEase project files" || echo "nothing to commit"
+          git push
